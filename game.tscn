@@ -1,8 +1,16 @@
-[gd_scene load_steps=10 format=4 uid="uid://3mcy203s5nju"]
+[gd_scene load_steps=18 format=4 uid="uid://3mcy203s5nju"]
 
 [ext_resource type="PackedScene" uid="uid://bk7472wthyqqe" path="res://player.tscn" id="1_80nbo"]
+[ext_resource type="Script" uid="uid://itbcpi7u87ob" path="res://scripts/game_manager.gd" id="1_hve3p"]
 [ext_resource type="Texture2D" uid="uid://de1lvsmyh32sw" path="res://tilesets/tileset.png" id="2_e2o6t"]
 [ext_resource type="PackedScene" uid="uid://c561ib2wwyx4b" path="res://platform.tscn" id="2_feb5d"]
+[ext_resource type="FontFile" uid="uid://bqpimvotk2igb" path="res://fonts/PixelOperator8.ttf" id="2_mfdv2"]
+[ext_resource type="PackedScene" uid="uid://cabrjp18jsm2d" path="res://scenes/killzone.tscn" id="4_fc0e3"]
+[ext_resource type="PackedScene" uid="uid://ggh6sf8vtp07" path="res://coin.tscn" id="5_ryrav"]
+[ext_resource type="PackedScene" uid="uid://ky3n66ahpqim" path="res://scenes/green_fruit.tscn" id="6_eow3j"]
+[ext_resource type="Texture2D" uid="uid://dt01bq2ephndu" path="res://tilesets/back.png" id="7_eow3j"]
+[ext_resource type="PackedScene" uid="uid://caccray33fha7" path="res://enemies/red_slime.tscn" id="8_j5wjh"]
+[ext_resource type="FontFile" uid="uid://w6jncsvumx6v" path="res://fonts/PixelOperator8-Bold.ttf" id="9_vef74"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_e2o6t"]
 texture = ExtResource("2_e2o6t")
@@ -227,9 +235,22 @@ texture = ExtResource("2_e2o6t")
 physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_e2o6t")
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_e2o6t"]
+[sub_resource type="Animation" id="Animation_eow3j"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-47, -157)]
+}
 
-[sub_resource type="Animation" id="Animation_feb5d"]
+[sub_resource type="Animation" id="Animation_ryrav"]
 resource_name = "move"
 length = 1.5
 loop_mode = 2
@@ -243,31 +264,33 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 1.5),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector2(-48, -157), Vector2(34, -156)]
+"values": [Vector2(-47, -157), Vector2(39, -157)]
 }
 
-[sub_resource type="Animation" id="Animation_fc0e3"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath(".:position")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(-48, -157)]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_7jktm"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_j5wjh"]
 _data = {
-&"RESET": SubResource("Animation_fc0e3"),
-&"move": SubResource("Animation_feb5d")
+&"RESET": SubResource("Animation_eow3j"),
+&"move": SubResource("Animation_ryrav")
 }
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_j5wjh"]
 
 [node name="Game" type="Node2D"]
+position = Vector2(1, -4)
+
+[node name="GameManager" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("1_hve3p")
+
+[node name="ScoreLabel" type="Label" parent="GameManager"]
+offset_left = 293.0
+offset_top = -408.0
+offset_right = 468.0
+offset_bottom = -356.0
+theme_override_fonts/font = ExtResource("2_mfdv2")
+text = "You collected
+     X Coins
+     X Fruits"
 
 [node name="Player" parent="." instance=ExtResource("1_80nbo")]
 position = Vector2(-2, -1)
@@ -275,25 +298,14 @@ position = Vector2(-2, -1)
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position = Vector2(4, -8)
 zoom = Vector2(4, 4)
+limit_bottom = 100
+limit_smoothed = true
 position_smoothing_enabled = true
-
-[node name="TextEdit" type="TextEdit" parent="."]
-offset_left = -56.0
-offset_top = -54.0
-offset_right = 59.0
-offset_bottom = -28.0
-text = "      CaSSiuS"
 
 [node name="TileMapLayer" type="TileMapLayer" parent="."]
 position = Vector2(1, 3)
 tile_map_data = PackedByteArray("AAD7/wAAAAABAAEAAAD8/wAAAAADAAEAAAD9/wAAAAADAAEAAAD+/wAAAAADAAEAAAD//wAAAAADAAEAAAAAAAAAAAADAAEAAAABAAAAAAADAAEAAAACAAAAAAADAAEAAAADAAAAAAADAAEAAAD6/wAAAAABAAEAAAD5/wAAAAABAAEAAAD4/wAAAAABAAEAAAD3/wAAAAABAAEAAAD2/wAAAAABAAEAAAD1/wAAAAABAAEAAAD0/wAAAAABAAEAAADz/wAAAAABAAEAAADx////AAAWAAEAAADx/wAAAAAWAAIAAADy////AAAXAAEAAADy/wAAAAAXAAIAAADu////AAAJAAEAAADv////AAAKAAEAAADw////AAALAAEAAADr////AAAKAAoAAADq////AAAKAAoAAADp////AAAKAAoAAADk////AAAHAAUAAADl////AAAIAAUAAADm////AAAJAAUAAADi////AAATAAEAAADi/wAAAAATAAIAAADj////AAAUAAEAAADj/wAAAAAUAAIAAADh/wAAAAADAAEAAADg/wAAAAADAAEAAADf/wAAAAADAAEAAADe/wAAAAADAAEAAADb/wAAAAABAAMAAADb////AAABAAMAAADb//n/AAABAAMAAADb//j/AAAFAAUAAADc//j/AAABAAMAAADd//j/AAABAAMAAADe//j/AAABAAMAAADf//j/AAABAAMAAADg//j/AAABAAMAAADh//j/AAABAAMAAADi//j/AAABAAMAAADj//j/AAABAAMAAADk//j/AAABAAMAAADl//j/AAABAAMAAADm//j/AAABAAMAAADn//j/AAABAAMAAADo//j/AAABAAMAAADp//j/AAABAAMAAADq//j/AAABAAMAAADr//j/AAABAAMAAADs//j/AAABAAMAAADt//j/AAABAAMAAADu//j/AAABAAMAAADv//j/AAABAAMAAADw//j/AAABAAMAAADx//j/AAABAAMAAADx//f/AAABAAMAAADx//b/AAABAAMAAADx//X/AAABAAMAAADx//T/AAABAAMAAADx//P/AAABAAMAAADx//L/AAABAAMAAAAEAAAAAAADAAEAAAAFAAAAAAADAAEAAAAGAAAAAAADAAEAAAAHAAAAAAADAAEAAAAIAAAAAAADAAEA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AADc//n/AAAFAAUAAADa//v/AAAFAAUAAADa//r/AAAFAAUAAADa//n/AAAFAAUAAADa//j/AAAFAAUAAADZ//j/AAAFAAUAAADZ//n/AAAFAAUAAADZ//r/AAAFAAUAAADZ//v/AAAFAAUAAADa/wAAAAAFAAUAAADZ/wAAAAAFAAUAAADk/wAAAAADAAMAAADj//n/AAABAAoAAADk//n/AAACAAoAAADk//r/AAACAAsAAADl//n/AAAEAAoAAADl//r/AAAEAAsAAADm//n/AAAFAAoAAADy//f/AAAEAAoAAADy//j/AAAEAAsAAADz//f/AAAFAAoAAAAEAPf/AAACAAsAAAAFAPf/AAABAAMAAAAkAPP/AAABAAoAAAArAPb/AAACAAsAAAAMAP7/AAAEAAoAAAAMAP//AAAEAAsAAAANAP7/AAAFAAoAAADx//n/AAALAA0AAADx//r/AAALAA4AAAD7//f/AAALAA0AAAD7//j/AAALAA4AAAAjAPz/AAADAAcAAADa//3/AAAJAAcAAADd//n/AAAJAAcAAADw//n/AAALAAcAAAD6//f/AAALAAcAAAAdAPT/AAAJAAcAAAD1//f/AAAJAA4AAAD1//j/AAAJAA8AAAASAPT/AAAHAA4AAADw/+7/AAAEAA8AAADw/+//AAAEABAAAADw//D/AAAEABEAAADw//H/AAAEABIAAADx/+7/AAAFAA8AAADx//D/AAAFABEAAADx//H/AAAFABIAAADy//P/AAABABQAAADz//P/AAABABQAAAD0//D/AAABABQAAAD1//D/AAABABQAAAD2//D/AAABABQAAAD3//D/AAABABQAAAD4//D/AAABABQAAAD5/+//AAADABQAAAD6/+7/AAABABQAAAD7/+//AAADABQAAADw/+r/AAAEAA8AAADw/+v/AAAEABAAAADw/+z/AAAEABEAAADw/+3/AAAEABIAAADx/+r/AAAFAA8AAADx/+z/AAAFABEAAADx/+3/AAAFABIAAADw/+b/AAAEAA8AAADw/+f/AAAEABAAAADw/+j/AAAEABEAAADw/+n/AAAEABIAAADx/+b/AAAFAA8AAADx/+j/AAAFABEAAADx/+n/AAAFABIAAAD9/+3/AAABABQAAAD+/+3/AAABABQAAAD//+3/AAABABQAAAAAAO3/AAABABQAAAAIAO3/AAABABQAAAAJAO3/AAABABQAAAAKAO3/AAABABQAAAALAO3/AAABABQAAAAMAO3/AAABABQAAAD9/+7/AAABABQAAAD9/+//AAABABQAAAD+/+7/AAABABQAAAAJAO7/AAABABQAAAAKAO7/AAABABQAAAALAO7/AAABABQAAAAKAO//AAABABQAAAAPAOz/AAABABQAAAAQAOz/AAABABQAAAARAOz/AAABABQAAAASAOz/AAABABQAAAARAOv/AAABABQAAAASAOv/AAABABQAAAATAOz/AAABABQAAAAUAOz/AAABABQAAAATAOv/AAABABQAAAATAOr/AAABABQAAAAUAOr/AAABABQAAAAUAOv/AAABABQAAAAVAOz/AAABABQAAAAWAOz/AAABABQAAAAXAOz/AAABABQAAAAYAOz/AAABABQAAAAZAOz/AAABABQAAAAaAOz/AAABABQAAAAbAOz/AAABABQAAAAcAOz/AAABABQAAAAdAOz/AAABABQAAAAeAOz/AAABABQAAAAfAOz/AAABABQAAAAgAOz/AAABABQAAAAhAOz/AAABABQAAAAiAOz/AAABABQAAAAjAOv/AAADABQAAADy/+T/AAAEAAoAAADy/+X/AAAEAAsAAADz/+T/AAAFAAoAAADx/+X/AAAFAAMAAADx/+T/AAAFAAMAAADy/+P/AAAFAAMAAADx/+P/AAAFAAMAAADz/+P/AAAFAAMAAAD0/+P/AAAFAAoAAAABAOz/AAANAAEAAAABAO3/AAANAAIAAAACAOz/AAAOAAEAAAACAO3/AAAOAAIAAAAGAOz/AAAQAAEAAAAGAO3/AAAQAAIAAAAHAOz/AAARAAEAAAAHAO3/AAARAAIAAAD5/9//AAABABQAAAD5/+D/AAABABQAAAD5/+H/AAABABQAAAD6/+H/AAABABQAAAD7/+H/AAABABQAAAD9/+H/AAABABQAAAD9/+D/AAABABQAAAD9/9//AAABABQAAAD9/97/AAABABQAAAD+/97/AAABABQAAAD//97/AAABABQAAAD//9//AAABABQAAAD//+D/AAABABQAAAD//+H/AAABABQAAAD+/+D/AAABABQAAAABAN7/AAABABQAAAACAN7/AAABABQAAAADAN7/AAABABQAAAABAN//AAABABQAAAABAOD/AAABABQAAAACAOD/AAABABQAAAADAOD/AAABABQAAAADAOH/AAABABQAAAADAOL/AAABABQAAAACAOL/AAABABQAAAABAOL/AAABABQAAAAFAN3/AAABABQAAAAGAN3/AAABABQAAAAHAN3/AAABABQAAAAFAN7/AAABABQAAAAFAN//AAABABQAAAAGAN//AAABABQAAAAHAN//AAABABQAAAAHAOD/AAABABQAAAAHAOH/AAABABQAAAAGAOH/AAABABQAAAAFAOH/AAABABQAAAAJAN7/AAABABQAAAAJAN//AAABABQAAAAJAOD/AAABABQAAAAJAOH/AAABABQAAAALAN7/AAABABQAAAALAN//AAABABQAAAALAOD/AAABABQAAAALAOH/AAABABQAAAAMAOH/AAABABQAAAANAOH/AAABABQAAAANAOD/AAABABQAAAANAN//AAABABQAAAANAN7/AAABABQAAAARAN3/AAABABQAAAAQAN3/AAABABQAAAAPAN3/AAABABQAAAAPAN7/AAABABQAAAAPAN//AAABABQAAAAQAN//AAABABQAAAARAN//AAABABQAAAARAOD/AAABABQAAAARAOH/AAABABQAAAAQAOH/AAABABQAAAAPAOH/AAABABQAAAAJANz/AAABABQAAAAUAN//AAABABQAAAAVAOD/AAABABQAAAAWAOH/AAABABQAAAAXAOH/AAABABQAAAAYAOH/AAABABQAAAAZAOH/AAABABQAAAAaAOD/AAABABQAAAAbAN//AAABABQAAAAXAN7/AAADABQAAAAWANz/AAARABQAAAAZANz/AAARABQAAAD5/97/AAABABQAAAD5/93/AAABABQAAAD6/93/AAABABQAAAD7/93/AAABABQAAABAAPD/AAAFAAMAAABBAPD/AAAFAAMAAABCAPD/AAAFAAMAAABBAPH/AAAEAA8AAABBAPL/AAAEABAAAABBAPP/AAAEABEAAABBAPT/AAAEABIAAABCAPH/AAAFAA8AAABCAPP/AAAFABEAAABCAPT/AAAFABIAAABDAPT/AAABAAMAAABEAPT/AAABAAMAAABFAPT/AAABAAMAAABGAPT/AAABAAMAAABHAPH/AAABAA8AAABHAPP/AAABABEAAABHAPT/AAABABIAAABIAPH/AAACAA8AAABIAPL/AAACABAAAABIAPP/AAACABEAAABIAPT/AAACABIAAABHAPD/AAAHAAEAAABIAPD/AAAHAAEAAABHAOz/AAABAA8AAABHAO7/AAABABEAAABHAO//AAABABIAAABIAOz/AAACAA8AAABIAO3/AAACABAAAABIAO7/AAACABEAAABIAO//AAACABIAAABIAOv/AAAFAAMAAABHAOv/AAAFAAMAAABGAOv/AAAFAAMAAABFAOv/AAAFAAMAAABEAOv/AAAFAAMAAABDAOv/AAAFAAMAAABCAOv/AAAFAAMAAABBAOv/AAAFAAMAAABAAOv/AAAFAAMAAAA/AOv/AAAFAAMAAAA+AOv/AAAFAAMAAAA9AOv/AAAFAAMAAAA8AOv/AAAFAAMAAAA7AOv/AAAFAAMAAAA6AOv/AAAFAAMAAAA5AOv/AAAFAAMAAAA4AOv/AAAFAAMAAAA3AOv/AAAFAAMAAAA2AOv/AAAFAAMAAAA1AOv/AAAFAAMAAAA0AOv/AAAFAAMAAAAzAOv/AAAFAAMAAAAyAOv/AAAFAAMAAAAxAOv/AAAFAAMAAAAwAOv/AAAFAAMAAAAvAOv/AAAFAAMAAAAuAOv/AAAFAAMAAAAtAOv/AAAFAAMAAAAsAOv/AAAFAAMAAAArAOv/AAAFAAMAAAAqAOv/AAAFAAMAAAApAOv/AAAFAAMAAAAoAOv/AAAFAAMAAAAnAOv/AAAFAAMAAAAmAOv/AAAFAAMAAAAlAOv/AAAFAAMAAAACAOP/AAALAA0AAAACAOT/AAALAA4AAAAGAOL/AAALAA0AAAAGAOP/AAALAA4AAAAQAOL/AAALAA0AAAAQAOP/AAALAA4AAAD6/+L/AAALAA0AAAD6/+P/AAALAA4AAAAWAOL/AAALAA0AAAAWAOP/AAALAA4AAAAXAOL/AAALAA0AAAAXAOP/AAALAA4AAAD7/+7/AAABABQAAAD8/+7/AAABABQAAAAhAPr/AAABABQAAAAiAPv/AAABABQAAAAjAOr/AAABABQAAAAjAOn/AAABABQAAAAjAOj/AAABABQAAAAjAOb/AAABABQAAAAjAOX/AAABABQAAAAjAOT/AAABABQAAAAjAOf/AAABABQAAAAjAOH/AAABABQAAAAjAOL/AAABABQAAAAjAOP/AAABABQAAAAiAOH/AAABABQAAAAhAOH/AAABABQAAAAgAOH/AAABABQAAAAeAOH/AAADABQAAAA=")
 tile_set = SubResource("TileSet_feb5d")
-
-[node name="StaticBody2D" type="StaticBody2D" parent="."]
-position = Vector2(0, 31)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-shape = SubResource("WorldBoundaryShape2D_e2o6t")
 
 [node name="platform" parent="." instance=ExtResource("2_feb5d")]
 position = Vector2(357, -41)
@@ -311,10 +323,162 @@ position = Vector2(971, -252)
 position = Vector2(1103, -225)
 
 [node name="platform6" parent="." instance=ExtResource("2_feb5d")]
-position = Vector2(-48, -157)
+position = Vector2(-47, -157)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="platform6"]
 libraries = {
-&"": SubResource("AnimationLibrary_7jktm")
+&"": SubResource("AnimationLibrary_j5wjh")
 }
 autoplay = "move"
+
+[node name="coin" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(198, -90)
+
+[node name="coin2" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(235, -99)
+
+[node name="coin3" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(272, -87)
+
+[node name="coin5" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-325, -41)
+
+[node name="coin6" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-342, -41)
+
+[node name="coin7" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-360, -40)
+
+[node name="green_fruit" parent="." instance=ExtResource("6_eow3j")]
+position = Vector2(-258, -42)
+
+[node name="green_fruit2" parent="." instance=ExtResource("6_eow3j")]
+position = Vector2(-418, -39)
+
+[node name="green_fruit3" parent="." instance=ExtResource("6_eow3j")]
+position = Vector2(-511, -37)
+
+[node name="coin4" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-511, -15)
+
+[node name="coin8" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-526, -18)
+
+[node name="coin9" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-541, -29)
+
+[node name="coin10" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-495, -19)
+
+[node name="coin11" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-480, -32)
+
+[node name="coin12" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-527, -46)
+
+[node name="coin13" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-495, -46)
+
+[node name="green_fruit5" parent="." instance=ExtResource("6_eow3j")]
+position = Vector2(538, -122)
+
+[node name="green_fruit6" parent="." instance=ExtResource("6_eow3j")]
+position = Vector2(575, -266)
+
+[node name="coin15" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(1104, -203)
+
+[node name="coin17" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(971, -285)
+
+[node name="coin18" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(894, -285)
+
+[node name="coin19" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(811, -285)
+
+[node name="green_fruit4" parent="." instance=ExtResource("6_eow3j")]
+position = Vector2(-85, -315)
+
+[node name="coins" type="Node" parent="."]
+
+[node name="coin31" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(477, -366)
+
+[node name="coin25" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(150, -337)
+
+[node name="coin32" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(525, -368)
+
+[node name="coin30" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(426, -367)
+
+[node name="coin29" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(397, -335)
+
+[node name="coin26" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(542, -337)
+
+[node name="coin28" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(450, -337)
+
+[node name="coin27" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(500, -336)
+
+[node name="coin23" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(-199, -224)
+
+[node name="coin22" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(-3, -176)
+
+[node name="coin21" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(169, -212)
+
+[node name="coin16" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(1129, -209)
+
+[node name="coin14" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(1075, -210)
+
+[node name="coin20" parent="coins" instance=ExtResource("5_ryrav")]
+position = Vector2(387, -264)
+
+[node name="coin24" parent="." instance=ExtResource("5_ryrav")]
+position = Vector2(-21, -336)
+
+[node name="Back" type="Sprite2D" parent="."]
+show_behind_parent = true
+light_mask = 0
+position = Vector2(273.5, 53.500015)
+scale = Vector2(4.6953125, 5.5708337)
+texture = ExtResource("7_eow3j")
+
+[node name="RedSlime" parent="." instance=ExtResource("8_j5wjh")]
+position = Vector2(123, -6)
+
+[node name="killzone" parent="." instance=ExtResource("4_fc0e3")]
+position = Vector2(0, 76)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="killzone"]
+shape = SubResource("WorldBoundaryShape2D_j5wjh")
+
+[node name="Label" type="Label" parent="killzone"]
+offset_left = -63.0
+offset_top = -161.0
+offset_right = 87.0
+offset_bottom = -123.0
+theme_override_colors/font_color = Color(1, 0.09803922, 1, 1)
+theme_override_fonts/font = ExtResource("9_vef74")
+text = "Defeat 
+MOXI-Coani"
+
+[node name="Label" type="Label" parent="killzone/Label"]
+layout_mode = 0
+offset_left = 453.0
+offset_top = -273.0
+offset_right = 603.0
+offset_bottom = -250.0
+theme_override_colors/font_color = Color(1, 1, 0.15294118, 1)
+theme_override_fonts/font = ExtResource("9_vef74")
+text = "You Win!!!!"
